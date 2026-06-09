@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Planner</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Personal planner</p>
+          <h1>My Planner</h1>
+          <time class="current-date" id="current-date" datetime=""></time>
+        </div>
+        <div class="header-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить светлую тему" aria-pressed="false">
+            <span id="theme-toggle-text">Светлая тема</span>
+          </button>
+          <button class="compact-toggle" id="compact-toggle" type="button" aria-label="Включить компактный режим" aria-pressed="false">
+            Компактно
+          </button>
+          <button class="ghost-button jump-create-button" id="jump-create-button" type="button">
+            ＋ Новая
+          </button>
+          <div class="status-pill" id="task-status" aria-label="Текущее состояние списка задач">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Пустой список</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="planner-layout">
+        <aside class="planner-sidebar" aria-label="Быстрая навигация">
+          <div class="sidebar-card sidebar-brand">
+            <span class="sidebar-kicker">Focus mode</span>
+            <strong>Сегодня важнее всего</strong>
+            <p>Быстро переключайся между задачами на сегодня, неделей и просроченными делами.</p>
+          </div>
+
+          <nav class="quick-nav" aria-label="Быстрые фильтры">
+            <button type="button" data-quick-filter="all" class="quick-filter is-active">
+              <span>Все задачи</span>
+              <strong>Обзор</strong>
+            </button>
+            <button type="button" data-quick-filter="today" class="quick-filter">
+              <span>Сегодня</span>
+              <strong>Фокус дня</strong>
+            </button>
+            <button type="button" data-quick-filter="overdue" class="quick-filter danger">
+              <span>Просроченные</span>
+              <strong>Разобрать</strong>
+            </button>
+            <button type="button" data-quick-filter="week" class="quick-filter">
+              <span>Неделя</span>
+              <strong>План</strong>
+            </button>
+            <button type="button" data-quick-filter="active" class="quick-filter">
+              <span>Активные</span>
+              <strong>В работе</strong>
+            </button>
+            <button type="button" data-quick-filter="completed" class="quick-filter">
+              <span>Выполненные</span>
+              <strong>Итоги</strong>
+            </button>
+          </nav>
+
+          <div class="sidebar-card shortcut-card">
+            <strong>Горячие клавиши</strong>
+            <span>Ctrl/⌘ + K — поиск</span>
+            <span>Ctrl/⌘ + N — новая задача</span>
+          </div>
+        </aside>
+
+        <main id="planner-main">
+        <section class="task-panel dashboard" aria-labelledby="dashboard-title">
+          <div class="section-heading">
+            <h2 id="dashboard-title"><span class="ui-icon" aria-hidden="true">▦</span>Dashboard</h2>
+            <span class="muted" id="progress-label">0%</span>
+          </div>
+          <div class="progress-track" aria-label="Прогресс выполнения задач">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <dl class="stats-grid">
+            <div class="stat-card">
+              <dt>Всего</dt>
+              <dd id="stat-total">0</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Активные</dt>
+              <dd id="stat-active">0</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Выполненные</dt>
+              <dd id="stat-completed">0</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Просроченные</dt>
+              <dd id="stat-overdue">0</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Сегодня</dt>
+              <dd id="stat-today">0</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Неделя</dt>
+              <dd id="stat-week">0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="task-panel" aria-labelledby="task-list-title">
+          <div class="section-heading">
+            <h2 id="task-list-title"><span class="ui-icon" aria-hidden="true">✓</span>Задачи</h2>
+            <span class="muted" id="active-count">0 активных</span>
+          </div>
+          <ul class="task-list" aria-label="Список задач"></ul>
+        </section>
+
+        <section class="task-panel filters-panel" aria-labelledby="filters-title">
+          <div class="section-heading">
+            <h2 id="filters-title"><span class="ui-icon" aria-hidden="true">⌕</span>Поиск и фильтры</h2>
+            <span class="muted" id="results-count">0 найдено</span>
+          </div>
+
+          <label class="field field-wide">
+            <span>Поиск</span>
+            <input type="search" id="search-input" placeholder="Название, описание, категория или приоритет">
+          </label>
+
+          <div class="filter-grid" aria-label="Фильтры задач">
+            <label class="field">
+              <span>Статус</span>
+              <select id="status-filter">
+                <option value="all">Все</option>
+                <option value="active">Активные</option>
+                <option value="completed">Выполненные</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Приоритет</span>
+              <select id="priority-filter">
+                <option value="all">Любой</option>
+                <option value="high">Высокий</option>
+                <option value="medium">Средний</option>
+                <option value="low">Низкий</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Срок</span>
+              <select id="due-filter">
+                <option value="all">Любой</option>
+                <option value="overdue">Просроченные</option>
+                <option value="today">Сегодня</option>
+                <option value="week">Неделя</option>
+                <option value="none">Без дедлайна</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Категория</span>
+              <select id="category-filter">
+                <option value="all">Все категории</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-actions">
+            <button type="button" class="ghost-button" id="reset-filters">Сбросить фильтры</button>
+            <span class="muted">Фильтры синхронизируются с быстрым меню слева</span>
+          </div>
+        </section>
+
+        <section class="task-panel" aria-labelledby="task-form-title">
+          <h2 id="task-form-title"><span class="ui-icon" aria-hidden="true">＋</span>Новая задача</h2>
+          <form class="task-form" id="task-form" novalidate aria-label="Форма добавления задачи">
+            <label class="field field-wide">
+              <span>Название</span>
+              <input type="text" id="task-title" name="title" placeholder="Например, подготовить план недели" required>
+            </label>
+
+            <label class="field field-wide">
+              <span>Описание</span>
+              <textarea id="task-description" name="description" rows="5" placeholder="Markdown: **важно**, *идея*, `код`, список через -"></textarea>
+            </label>
+
+            <label class="field">
+              <span>Приоритет</span>
+              <select id="task-priority" name="priority">
+                <option value="low">Низкий</option>
+                <option value="medium" selected>Средний</option>
+                <option value="high">Высокий</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Категория</span>
+              <input type="text" id="task-category" name="category" placeholder="Работа, дом, учеба">
+            </label>
+
+            <label class="field">
+              <span>Дедлайн</span>
+              <input type="date" id="task-deadline" name="deadline">
+            </label>
+
+            <div class="field time-field">
+              <span>Время дедлайна</span>
+              <div class="time-picker is-disabled" id="task-time-picker" aria-label="Выбор времени дедлайна">
+                <div class="time-wheel" data-unit="hours" tabindex="0" aria-label="Часы"></div>
+                <span class="time-separator" aria-hidden="true">:</span>
+                <div class="time-wheel" data-unit="minutes" tabindex="0" aria-label="Минуты"></div>
+              </div>
+            </div>
+
+            <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+
+            <button type="submit">Добавить</button>
+          </form>
+        </section>
+
+        <section class="task-panel tools-panel" aria-labelledby="tools-title">
+          <div class="section-heading">
+            <h2 id="tools-title"><span class="ui-icon" aria-hidden="true">◈</span>Данные и уведомления</h2>
+            <span class="muted" id="notification-status">Уведомления выключены</span>
+          </div>
+
+          <div class="tools-grid">
+            <label class="switch-control">
+              <input type="checkbox" id="notifications-toggle">
+              <span>Browser notifications</span>
+            </label>
+
+            <label class="switch-control">
+              <input type="checkbox" id="sound-toggle">
+              <span>Звук</span>
+            </label>
+
+            <button type="button" class="ghost-button test-sound-button" id="test-sound-button" aria-label="Проверить звуковой сигнал">
+              Проверить звук
+            </button>
+
+            <button type="button" id="export-button" aria-label="Скачать резервную копию задач">
+              Экспорт в файл
+            </button>
+
+            <label class="field import-field">
+              <span>Импорт</span>
+              <input type="file" id="import-file" accept="application/json,.json">
+            </label>
+
+            <label class="field">
+              <span>Режим импорта</span>
+              <select id="import-mode">
+                <option value="merge">Объединить</option>
+                <option value="replace">Заменить</option>
+              </select>
+            </label>
+
+            <button type="button" class="danger-button clear-button" id="clear-completed-button" aria-label="Очистить выполненные задачи">
+              Очистить выполненные
+            </button>
+
+            <p class="tools-hint">Резервное копирование и перенос задач в файл</p>
+          </div>
+        </section>
+
+        </main>
+      </div>
+
+      <footer class="app-footer">
+        <span>My Planner</span>
+        <span id="theme-state">Темный режим включен</span>
+      </footer>
+    </div>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-label="Уведомления"></div>
+  </body>
+</html>
